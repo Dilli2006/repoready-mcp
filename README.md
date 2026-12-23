@@ -87,6 +87,8 @@ The demo removed the empty configuration file from the index and staged the repo
 
 ## Scope and troubleshooting
 
+- If Git reports dubious ownership, use a fresh checkout you own. This occurred on a project created by a different Windows account. The checker respects Git’s ownership checks.
+
 - A passing filename check cannot guarantee there are no secrets. It flags common names including `.env`, private keys and credential files. It skips example environment templates and does not scan history or file contents for credentials.
 - The Markdown check covers root README relative links and images, including URL-encoded paths. It skips external URLs, standalone anchors, root-relative URLs and raw HTML. It excludes symlinks and submodules. A README above 512 KB or an unresolved merge conflict produces a tool error.
 - Early Windows integration tests stalled when Git inherited the serverâ€™s input stream. Git subprocesses now use a separate null input and the SDK client has a request timeout.

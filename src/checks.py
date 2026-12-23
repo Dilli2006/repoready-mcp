@@ -19,10 +19,14 @@ def git(repo: Path, *args: str) -> bytes:
             timeout=10,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
             env=env,
         ).stdout
     except (OSError, subprocess.SubprocessError) as exc:
+        if b"dubious ownership" in (getattr(exc, "stderr", None) or b""):
+            raise ValueError(
+                "Git blocked this repository owner. Use a trusted checkout owned by your account."
+            ) from exc
         raise ValueError(
             "Cannot read repository. Check the Git root and local objects."
         ) from exc
