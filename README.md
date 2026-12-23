@@ -1,27 +1,33 @@
-# GitHub submission checker
+# GitHub Submission Checker with MCP
 
-Check what the next commit will contain before sending a project to a mentor. This local MCP server catches missing deliverables, broken relative README links and filenames that deserve a privacy review.
+This local Model Context Protocol (MCP) server checks a student project before submission. It reports missing deliverables, broken README links and potentially sensitive filenames without uploading the project.
 
 A common example is a screenshot that displays on your laptop but never reaches GitHub. The checker reads the **Git index** (the snapshot prepared for the next commit). It can spot the missing screenshot even if the file exists in your working folder.
 
 [Implementation plan](Plan.md) · [MCP fundamentals and research](docs/MCP.md) · [Client screenshots](#client-evidence)
 
-## Run it
+## Quick start
 
-Use Git, Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/). Run these commands in the repository root. The first command installs the official Python MCP SDK, Pydantic and the Markdown parser alongside pytest and Ruff. The lockfile pins the tested versions.
+Use Git, Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/). Clone the project and run the commands below. The sync command installs the official Python MCP SDK, Pydantic and the Markdown parser alongside pytest and Ruff. The lockfile pins the tested versions.
 
 ```sh
+git clone https://github.com/Dilli2006/mcp-submission-checker.git
+cd mcp-submission-checker
 uv sync --locked
 uv run python src/client.py --list
 uv run python src/client.py
 uv run pytest -q
 ```
 
-The client launches and stops the server. You do not need to start a second terminal, configure tokens or sign in to GitHub. The default file list is for this MCP assignment. For another project, point to a trusted local Git root and give the assignment’s own deliverables.
+The first client command lists the two tools. The second runs both checks. On a clean checkout, both results should show `"passed": true`.
+
+## Check another project
+
+The client launches and stops the server. You do not need to start a second terminal, configure tokens or sign in to GitHub. The default file list is for this MCP assignment. Replace `../my-project` with the root of a trusted local Git repository and list its required files.
 
 ```sh
-uv run python src/client.py --repo "../Assignment 2" --require README.md golden.json report.md
-uv run python src/client.py --repo "../Assignment 2" --require README.md --skip-images
+uv run python src/client.py --repo "../my-project" --require README.md golden.json report.md
+uv run python src/client.py --repo "../my-project" --require README.md --skip-images
 ```
 
 Exit code **0** means the requested checks passed. **1** means the checker found something to review. **2** signals a tool error such as invalid input or a missing staged README. Fix any issues, stage the corrected files with Git, and rerun the command. An unstaged change will not affect the result.
@@ -30,7 +36,7 @@ Exit code **0** means the requested checks passed. **1** means the checker found
 
 ```mermaid
 flowchart LR
-  U[Student] --> H
+  U[Student] --> C
   subgraph H[Host application in client.py]
     C[Python SDK ClientSession]
   end
@@ -87,9 +93,11 @@ The demo removed the empty configuration file from the index and staged the repo
 
 ## Scope and troubleshooting
 
-- If Git reports dubious ownership, use a fresh checkout you own. This occurred on a project created by a different Windows account. The checker respects Git�s ownership checks.
+> [!IMPORTANT]
+> The checker reviews filenames only for privacy risks. It cannot detect credentials pasted inside source files or committed in earlier versions.
 
-- A passing filename check cannot guarantee there are no secrets. It flags common names including `.env`, private keys and credential files. It skips example environment templates and does not scan history or file contents for credentials.
+- If Git reports dubious ownership, use a fresh checkout you own. This occurred on a project created by a different Windows account. The checker respects Git's ownership checks.
+- The filename check flags common names including `.env`, private keys and credential files. It skips example environment templates and does not scan history or file contents for credentials.
 - The Markdown check covers root README relative links and images, including URL-encoded paths. It skips external URLs, standalone anchors, root-relative URLs and raw HTML. It excludes symlinks and submodules. A README above 512 KB or an unresolved merge conflict produces a tool error.
 - Early Windows integration tests stalled when Git inherited the server’s input stream. Git subprocesses now use a separate null input and the SDK client has a request timeout.
 - The first tool return annotation produced text without the structured result expected by the client. Both tools now explicitly request structured output with string-keyed dictionaries. The integration test checks the actual SDK response.
