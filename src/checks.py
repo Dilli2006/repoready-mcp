@@ -18,8 +18,7 @@ def git(repo: Path, *args: str) -> bytes:
             check=True,
             timeout=10,
             stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             env=env,
         ).stdout
     except (OSError, subprocess.SubprocessError) as exc:
