@@ -1,4 +1,4 @@
-# GitHub Submission Checker with MCP
+# RepoReady MCP
 
 This local Model Context Protocol (MCP) server checks a student project before submission. It reports missing deliverables, broken README links and potentially sensitive filenames without uploading the project.
 
@@ -11,8 +11,8 @@ A common example is a screenshot that displays on your laptop but never reaches 
 Use Git, Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/). Clone the project and run the commands below. The sync command installs the official Python MCP SDK, Pydantic and the Markdown parser alongside pytest and Ruff. The lockfile pins the tested versions.
 
 ```sh
-git clone https://github.com/Dilli2006/mcp-submission-checker.git
-cd mcp-submission-checker
+git clone https://github.com/Dilli2006/repoready-mcp.git
+cd repoready-mcp
 uv sync --locked
 uv run python src/client.py --list
 uv run python src/client.py
