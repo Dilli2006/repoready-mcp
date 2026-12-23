@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.log
+.vscode/
+.idea/
+dist/
+build/
+*.egg-info/
